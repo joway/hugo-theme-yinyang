@@ -4,8 +4,6 @@
 
 <body>
   <article class="post {{ .Site.Language.Lang }}" id="article">
-    <div class="row">
-      <div class="col-xs-12">
         <div class="site-header">
           {{ partial "header.html" . }}
         </div>
@@ -14,9 +12,9 @@
         </header>
 
         <div class="post-content page-content markdown-body">
-          <div class="row gallery">
+          <div class="gallery">
             {{ range .Params.gallery }}
-            <div class="col-xs-6 gallery-img">
+            <div class="gallery-img">
               {{ partial "image.html" (dict "src" .url "alt" .name "sizes" "(max-width: 48em) 100vw, 400px") }}
               <span class="gallery-img-desc">{{ .name }}</span>
             </div>
@@ -31,8 +29,6 @@
         {{ end }}
 
         {{ partial "footer.html" . }}
-      </div>
-    </div>
   </article>
 
   {{ partial "scripts.html" . }}

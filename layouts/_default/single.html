@@ -4,29 +4,25 @@
 
 <body>
   <article class="post {{ .Site.Language.Lang }}" id="article">
-    <div class="row">
-      <div class="col-xs-12">
         <div class="site-header">
           {{ partial "header.html" . }}
         </div>
         <header class="post-header">
           <h1 class="post-title">{{ .Title }}</h1>
           {{ if in .Site.Params.mainSections .Type }}
-          <div class="row post-desc">
-            <div class="col-xs-6">
+          <div class="post-desc">
+            <div>
               {{ if .Date }}
               <time class="post-date" datetime="{{ .Date.Format "2006-01-02 15:04:05 MST" }}">
                 {{ .Date.Format "02 Jan 2006" }}
               </time>
               {{ end }}
             </div>
-            <div class="col-xs-6">
-              {{ if .Site.Params.author.name }}
-              <div class="post-author">
-                <a target="_blank" href="{{ .Site.Params.author.homepage }}">@{{ .Site.Params.author.name }}</a>
-              </div>
-              {{ end }}
+            {{ if .Site.Params.author.name }}
+            <div class="post-author">
+              <a target="_blank" href="{{ .Site.Params.author.homepage }}">@{{ .Site.Params.author.name }}</a>
             </div>
+            {{ end }}
           </div>
           {{ end }}
         </header>
@@ -36,22 +32,18 @@
           {{ .Content }}
         </div>
 
-        <div class="row middle-xs">
-          <div class="col-xs-12">
-            {{ range .Params.tags }}
-            <div class="post-tags">
-              <a href="{{ site.LanguagePrefix }}/tags/{{ lower . | urlize }}/">
-                {{ . }}
-              </a>
-            </div>
-            {{ end }}
+        <div class="post-tags-list">
+          {{ range .Params.tags }}
+          <div class="post-tags">
+            <a href="{{ site.LanguagePrefix }}/tags/{{ lower . | urlize }}/">
+              {{ . }}
+            </a>
           </div>
+          {{ end }}
         </div>
         {{ if in .Site.Params.mainSections .Type }}
-          <div class="row">
-            <div class="col-xs-12">
-              {{ .Site.Params.postFooterContent | safeHTML }}
-            </div>
+          <div class="post-footer-content">
+            {{ .Site.Params.postFooterContent | safeHTML }}
           </div>
 
           {{ partial "related.html" . }}
@@ -60,8 +52,6 @@
           <div class="post-ads">{{ .Site.Params.postAds | safeHTML }}</div>
           {{ end }}
 
-          <!-- split -->
-          <div style="height: 50px;"></div>
           {{ if .Site.Params.disqus }}
           <div class="post-comments">
             {{ partial "disqus.html" . }}
@@ -70,8 +60,6 @@
         {{ end }}
 
         {{ partial "footer.html" . }}
-      </div>
-    </div>
   </article>
 
   {{ partial "scripts.html" . }}

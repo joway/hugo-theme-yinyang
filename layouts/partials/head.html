@@ -70,9 +70,6 @@
   {{ with resources.Get "css/index.css" | minify }}
   <style>{{ .Content|safeCSS }}</style>
   {{ end }}
-  {{ with resources.Get "css/flexboxgrid-6.3.1.min.css" | minify }}
-  <style>{{ .Content|safeCSS }}</style>
-  {{ end }}
   {{ range .Site.Params.extraCSSFiles -}}
   <link rel="stylesheet" href="{{ . | relURL }}" />
   {{- end }}
@@ -84,101 +81,37 @@
   <!-- fonts (self-hosted) -->
   <link rel="preload" href="{{ "fonts/BreeSerif-Regular.woff2" | relURL }}" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="{{ "fonts/BungeeShade-Regular.woff2" | relURL }}" as="font" type="font/woff2" crossorigin />
-  <!-- quicklink require -->
-  <!-- <script>
-    /* Disable minification (remove `.min` from URL path) for more info 
-    https://polyfill.io/v2/polyfill.min.js?features=IntersectionObserver
-    */
-    (function (undefined) { }).call('object' === typeof window && window || 'object' === typeof self && self || 'object' === typeof global && global || {});
-  </script> -->
-
   <!-- Prevent theme flash by setting theme before page render -->
   <script data-cfasync="false">
-    (function() {
-      const themeKey = 'theme';
-      const themes = { light: 'light', dark: 'dark', system: 'system' };
+    (function () {
+      var key = 'theme';
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
 
-      function getSystemTheme() {
-        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      // an explicit light/dark choice wins; anything else follows the system
+      function current() {
+        var stored = null;
+        try { stored = localStorage.getItem(key); } catch (e) {}
+        if (stored === 'dark' || stored === 'light') return stored;
+        return mq.matches ? 'dark' : 'light';
       }
-      function getStoredTheme() {
-        return localStorage.getItem(themeKey);
-      }
-      function getCurrentTheme() {
-        const stored = getStoredTheme();
-        if (stored && stored !== themes.system) {
-          return stored;
-        }
-        return getSystemTheme();
-      }
-      function setTheme(theme) {
-        const root = document.documentElement;
-        if (theme === themes.system) {
-          theme = getSystemTheme();
-        }
-        if (theme === themes.dark) {
-          root.setAttribute('data-theme', 'dark');
+      function apply() {
+        var theme = current();
+        if (theme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
         } else {
-          root.removeAttribute('data-theme');
+          document.documentElement.removeAttribute('data-theme');
         }
-        updateToggleButton(theme);
-      }
-      function updateToggleButton(theme) {
-        const button = document.getElementById('theme-toggle');
-        if (button) {
-          button.textContent = theme === 'dark' ? '☀️' : '🌙';
-        }
-      }
-      function ensureButtonUpdated() {
-        updateToggleButton(getCurrentTheme());
-      }
-      function initTheme() {
-        const stored = getStoredTheme();
-        let theme;
-        if (stored) {
-          theme = stored === themes.system ? getSystemTheme() : stored;
-          setTheme(stored);
-        } else {
-          // Default to system
-          theme = getSystemTheme();
-          setTheme(themes.system);
-        }
-      }
-      function toggleTheme() { // button onClick function
-        const current = getStoredTheme() || themes.system;
-        let next;
-        if (current === themes.system) {
-          next = getSystemTheme() === 'dark' ? themes.light : themes.dark;
-        } else if (current === themes.dark) {
-          next = themes.light;
-        } else {
-          next = themes.dark;
-        }
-        localStorage.setItem(themeKey, next);
-        setTheme(next);
+        var button = document.getElementById('theme-toggle');
+        if (button) button.textContent = theme === 'dark' ? '☀️' : '🌙';
       }
 
-      // Listen for system theme changes
-      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(e) {
-        const stored = getStoredTheme();
-        if (!stored || stored === themes.system) {
-          setTheme(themes.system);
-        }
-      });
-
-      // Listen for dom loaded
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', ensureButtonUpdated);
-      } else {
-        // DOM already loaded, update button immediately
-        ensureButtonUpdated();
-      }
-
-      // Expose toggle function globally
-      window.toggleTheme = toggleTheme;
-
-      // Initialize when DOM is ready
-      initTheme();
+      window.toggleTheme = function () { // button onclick
+        try { localStorage.setItem(key, current() === 'dark' ? 'light' : 'dark'); } catch (e) {}
+        apply();
+      };
+      mq.addEventListener('change', apply);
+      document.addEventListener('DOMContentLoaded', apply); // the button does not exist yet
+      apply();
     })();
   </script>
   {{ template "_internal/google_analytics.html" . }}

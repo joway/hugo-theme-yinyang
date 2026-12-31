@@ -4,8 +4,6 @@
 
 <body>
   <article class="posts">
-    <div class="row">
-      <div class="col-xs-12">
         {{ partial "header.html" . }}
 
         <h1 class="taxonomy-term">404</h1>
@@ -13,11 +11,11 @@
         <div id="posts-list">
           <section>
             {{ range first 8 (where site.RegularPages "Type" "in" site.Params.mainSections) }}
-            <div class="row posts-line">
-              <div class="posts-date col-xs-3 col-sm-2">
+            <div class="posts-line">
+              <div class="posts-date">
                 <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
               </div>
-              <div class="posts-title col-xs-9 col-sm-10">
+              <div class="posts-title">
                 <a href="{{ .RelPermalink }}">{{ .Title }}</a>
               </div>
             </div>
@@ -26,8 +24,6 @@
         </div>
 
         {{ partial "footer.html" . }}
-      </div>
-    </div>
   </article>
 </body>
 

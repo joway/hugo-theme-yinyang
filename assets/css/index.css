@@ -25,22 +25,31 @@
   --blockquote-color: #57606a;
   --blockquote-border: #d0d7de;
   --disqus-bg: white;
+  --table-head-bg: #e7ebef;
+  /* Bree Serif covers Latin only: name the CJK fallbacks instead of leaving them to the OS default */
+  --font-body: "Bree Serif", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC",
+    "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
 [data-theme="dark"] {
   --bg-color: #1a1a1a;
   --text-color: #e0e0e0;
-  --link-color: #b0b0b0;
+  --link-color: #e0e0e0;
   --border-color: #8b5a7a;
   --secondary-text: #aaaaaa;
   --code-bg: #2d2d2d;
   --blockquote-color: #a0a0a0;
   --blockquote-border: #404040;
   --disqus-bg: #1a1a1a;
+  --table-head-bg: #3d3d3d;
 }
 
 body {
-  font-family: "Bree Serif", sans-serif;
+  font-family: var(--font-body);
+  /* Bree Serif and Bungee Shade ship a single regular face: never fake a bold or italic from it.
+     CJK text still gets real bold from the fallback fonts. */
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
   margin: 0 20px;
   background-color: var(--bg-color);
@@ -59,7 +68,6 @@ a {
 }
 
 a:hover {
-  font-weight: 600;
   text-decoration: underline;
 }
 
@@ -77,6 +85,50 @@ a:hover {
   text-decoration-color: var(--link-color);
 }
 
+.markdown-body a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* emphasis written by the author must stay visible, even where it has to be synthesized */
+.markdown-body :is(strong, b, em, i) {
+  font-synthesis: weight style;
+}
+
+/* headings */
+
+.markdown-body :is(h1, h2, h3, h4, h5, h6) {
+  margin: 2em 0 0.8em;
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.markdown-body h1 {
+  font-size: 1.7em;
+}
+
+.markdown-body h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--blockquote-border);
+}
+
+.markdown-body h3 {
+  font-size: 1.25em;
+}
+
+.markdown-body h4 {
+  font-size: 1.05em;
+}
+
+.markdown-body :is(h5, h6) {
+  font-size: 1em;
+  color: var(--secondary-text);
+}
+
+.markdown-body > :first-child {
+  margin-top: 0;
+}
+
 .markdown-body blockquote {
   margin: 0;
   padding: 0 1em;
@@ -89,10 +141,16 @@ a:hover {
   overflow: auto;
   border-radius: 10px;
   background-color: var(--code-bg);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  line-height: 1.5;
+  letter-spacing: 0;
+  tab-size: 4;
 }
 
 .markdown-body code {
   padding: 0.2em 0.4em;
+  font-family: var(--font-mono);
   font-size: 85%;
   background-color: var(--code-bg);
   border-radius: 6px;
@@ -119,7 +177,7 @@ a:hover {
 
 .markdown-body th {
   font-weight: bold;
-  background-color: var(--code-bg);
+  background-color: var(--table-head-bg);
 }
 
 .markdown-body tr:nth-child(2n) td {
@@ -143,7 +201,7 @@ a:hover {
 
 .header-title {
   font-size: 2rem;
-  font-weight: bold;
+  font-weight: 400;
   margin: 32px 0 0;
   font-family: "Bungee Shade", sans-serif;
 }
@@ -156,6 +214,8 @@ a:hover {
 }
 
 .header-items {
+  display: flex;
+  flex-wrap: wrap;
   margin: 10px 0;
 }
 
@@ -175,6 +235,12 @@ a:hover {
   border-style: solid none none none;
 }
 
+.lang-switches {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
 .lang-switch {
   font-weight: 600;
 }
@@ -184,13 +250,12 @@ a:hover {
   border: none;
   color: var(--link-color);
   cursor: pointer;
-  font-weight: 600;
   font-size: inherit;
   padding: 0;
 }
 
 .theme-toggle:hover {
-  font-weight: 800;
+  opacity: 0.7;
 }
 
 /* posts list */
@@ -199,14 +264,28 @@ a:hover {
   min-height: 600px;
 }
 
+/* one row per post: date | title | category badges */
 .posts-line {
+  display: grid;
+  grid-template-columns: 17% minmax(0, 1fr) 12%;
+  align-items: start;
   font-size: 1.2rem;
   margin: 12px 0;
 }
 
+.posts-title {
+  padding-right: 16px;
+}
+
+/* lists without badges (taxonomy pages, 404): the title takes the rest of the row */
+.posts-title:last-child {
+  grid-column: 2 / -1;
+  padding-right: 0;
+}
+
 .posts-categories {
+  align-self: center;
   font-size: 0.8rem;
-  margin: auto;
   text-align: center;
 }
 
@@ -214,7 +293,6 @@ a:hover {
   padding: 3px 0;
   border: var(--text-color) 2px solid;
   border-radius: 5px;
-  /* margin-bottom: 3px; */
 }
 
 .site-footer {
@@ -245,14 +323,11 @@ a:hover {
   border-radius: 5px;
 }
 
-.post-date {
-  font-weight: 800;
-  font-style: italic;
-}
-
-.post-author {
-  float: right;
-  font-weight: 600;
+.post-desc {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
 }
 
 .page-content {
@@ -263,12 +338,18 @@ a:hover {
   margin-bottom: 50px;
 }
 
-.post-content p {
+.post-content p,
+.post-content li {
   hyphens: auto;
   line-height: 1.8;
-  /* text-align: justify; */
-  text-justify: ideographic;
+}
+
+.post-content p {
   margin-bottom: 1em;
+}
+
+.post-content li > p {
+  margin: 0.4em 0;
 }
 
 .post-content img {
@@ -312,6 +393,12 @@ a:hover {
 
 /* gallery */
 
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+
 .gallery-img {
   text-align: center;
 }
@@ -327,10 +414,14 @@ a:hover {
 
 .gallery-img-desc {
   font-size: 0.8em;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* disqus */
+
+.post-comments {
+  padding-top: 50px;
+}
 
 #disqus_thread {
   position: relative;
@@ -347,12 +438,6 @@ a:hover {
 }
 
 @media screen and (max-width: 600px) {
-  .header-title,
-  .header-subtitle,
-  .header-items {
-    /* text-align: center; */
-  }
-
   .posts-line {
     font-size: 16px;
   }
@@ -363,7 +448,8 @@ a:hover {
   .post-title {
     font-size: 2rem;
   }
-  .post-content p {
+  .post-content p,
+  .post-content li {
     letter-spacing: 0.05em;
   }
   .post-content .post-gallery img {
@@ -372,7 +458,13 @@ a:hover {
 }
 
 @media screen and (max-width: 48em) {
-  .posts-category {
+  .posts-line {
+    grid-template-columns: 26% minmax(0, 1fr);
+  }
+  .posts-title {
+    padding-right: 0;
+  }
+  .posts-categories {
     display: none;
   }
 }
