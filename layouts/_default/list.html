@@ -15,7 +15,7 @@
             {{ range .Pages }}
             <div class="posts-line">
               <div class="posts-date">
-                <time datetime="{{ .Date.Format "2006-01-02 15:04:05 MST" }}">{{ .Date.Format "Jan 02"}}</time>
+                <time datetime="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">{{ .Date.Format "Jan 02"}}</time>
               </div>
               <div class="posts-title">
                 <a href="{{ .RelPermalink }}">{{ .Title }}</a>

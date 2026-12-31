@@ -336,6 +336,12 @@ a:hover {
 
 .post-content {
   margin-bottom: 50px;
+  /* long URLs and inline code must wrap instead of widening the page on phones */
+  overflow-wrap: break-word;
+}
+
+.post-content iframe {
+  max-width: 100%;
 }
 
 .post-content p,
